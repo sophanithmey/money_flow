@@ -12,6 +12,7 @@ import { SpendingTrendsSection } from "./spending-trends-section";
 import { SmartObservationsSection } from "./smart-observations-section";
 import { RecurringExpensesSection } from "./recurring-expenses-section";
 import { SavingOpportunitiesSection } from "./saving-opportunities-section";
+import { SafeToSpendCard } from "@/components/safe-to-spend/safe-to-spend-card";
 
 const CURRENCIES: CurrencyCode[] = ["USD", "KHR"];
 
@@ -65,6 +66,8 @@ export function InsightsScreen() {
           })}
         </div>
       </header>
+
+      <SafeToSpendCard currency={activeCurrency} />
 
       {isLoading || activeInsights.isLoading ? (
         <div className="flex flex-col gap-3">
