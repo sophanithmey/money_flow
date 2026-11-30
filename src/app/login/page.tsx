@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser-client";
+import { clearSyncedLocalData } from "@/lib/db/dexie-db";
+import { emitOfflineSyncChange } from "@/lib/offline-sync";
 import { APP_NAME } from "@/config/app";
 import { cn } from "@/lib/cn";
 
@@ -23,6 +25,8 @@ export default function LoginPage() {
     } catch {
       // Non-fatal: user can still enter the app.
     }
+    await clearSyncedLocalData();
+    emitOfflineSyncChange();
     queryClient.clear();
     const params = new URLSearchParams(window.location.search);
     const next = params.get("next");

@@ -1,38 +1,39 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   getSyncCounts,
   getUnsyncedTransactions,
   subscribeOfflineSync,
   syncOutbox,
   type SyncCounts,
-} from "@/lib/offline-sync";
-import type { LocalTransaction } from "@/lib/db/dexie-db";
+} from '@/lib/offline-sync';
+import type { LocalTransaction } from '@/lib/db/dexie-db';
+
+function subscribe(callback: () => void) {
+  window.addEventListener('online', callback);
+  window.addEventListener('offline', callback);
+  return () => {
+    window.removeEventListener('online', callback);
+    window.removeEventListener('offline', callback);
+  };
+}
 
 export function useOnlineStatus(): boolean {
-  const [online, setOnline] = useState(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
+  return useSyncExternalStore(
+    subscribe,
+    () => navigator.onLine, // client snapshot — always live
+    () => true, // server snapshot — assume online for SSR
   );
-
-  useEffect(() => {
-    const handleOnline = () => setOnline(true);
-    const handleOffline = () => setOnline(false);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  return online;
 }
 
 export function useSyncCounts(): SyncCounts {
-  const [counts, setCounts] = useState<SyncCounts>({ pending: 0, syncing: 0, failed: 0 });
+  const [counts, setCounts] = useState<SyncCounts>({
+    pending: 0,
+    syncing: 0,
+    failed: 0,
+  });
 
   useEffect(() => {
     let active = true;
@@ -88,7 +89,7 @@ export function useAutoOfflineSync() {
 
   const triggerSync = useCallback(
     (includeFailed = false) => {
-      if (typeof navigator !== "undefined" && !navigator.onLine) return;
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
       void syncOutbox(queryClient, { includeFailed });
     },
     [queryClient],
@@ -99,20 +100,20 @@ export function useAutoOfflineSync() {
 
     const onOnline = () => triggerSync(true);
     const onVisibility = () => {
-      if (document.visibilityState === "visible") {
+      if (document.visibilityState === 'visible') {
         triggerSync(false);
       }
     };
     const onFocus = () => triggerSync(false);
 
-    window.addEventListener("online", onOnline);
-    document.addEventListener("visibilitychange", onVisibility);
-    window.addEventListener("focus", onFocus);
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onFocus);
 
     return () => {
-      window.removeEventListener("online", onOnline);
-      document.removeEventListener("visibilitychange", onVisibility);
-      window.removeEventListener("focus", onFocus);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onFocus);
     };
   }, [triggerSync]);
 

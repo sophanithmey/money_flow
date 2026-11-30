@@ -1,6 +1,47 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #000000;
+  --color-ink-soft: #52525b;
+  --color-ink-faint: #a1a1aa;
+  --color-line: #ececf0;
+  --color-brand: #2563ff;
+  --color-brand-dark: #1d4fd8;
+  --color-surface: #f7f7f9;
+
+  --color-pastel-mint: #d9f2e6;
+  --color-pastel-peach: #ffe3d3;
+  --color-pastel-lavender: #e6e0fa;
+  --color-pastel-sky: #dbeafb;
+  --color-pastel-butter: #fff3c9;
+  --color-pastel-rose: #fbdfe8;
+  --color-pastel-sand: #f1e4d3;
+  --color-pastel-sage: #dcebd3;
+  --color-pastel-stone: #e8e8ee;
+
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+
+  --text-amount: 3.5rem;
+  --text-amount--line-height: 1;
+  --text-amount--letter-spacing: -0.04em;
+  --text-amount--font-weight: 600;
+
+  --text-amount-lg: 4.5rem;
+  --text-amount-lg--line-height: 1;
+  --text-amount-lg--letter-spacing: -0.045em;
+  --text-amount-lg--font-weight: 600;
+
+  --radius-chip: 9999px;
+  --radius-card: 1.75rem;
+
+  --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
+
+  --container-app: 34rem;
+
+  --shadow-key: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-save: 0 10px 24px -8px rgba(37, 99, 255, 0.55);
+}
 
 @layer base {
   :root {

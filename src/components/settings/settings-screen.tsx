@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus, Pencil, Trash2, LogOut } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser-client";
+import { getActiveUserId } from "@/lib/supabase/active-user";
 import { clearSyncedLocalData } from "@/lib/db/dexie-db";
-import { getSyncCounts } from "@/lib/offline-sync";
+import { emitOfflineSyncChange, getSyncCounts } from "@/lib/offline-sync";
 import { InstallGuidance } from "@/components/pwa/install-guidance";
 import {
   useCategories,
@@ -40,9 +41,11 @@ export function SettingsScreen() {
     ) {
       return;
     }
+    const userId = await getActiveUserId();
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();
-    await clearSyncedLocalData();
+    await clearSyncedLocalData(userId);
+    emitOfflineSyncChange();
     queryClient.clear();
     window.location.replace("/login");
   }

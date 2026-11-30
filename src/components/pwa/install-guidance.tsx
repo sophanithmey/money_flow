@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Download, Share, PlusSquare, Smartphone } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -22,6 +22,8 @@ function isStandaloneMode(): boolean {
   );
 }
 
+const emptySubscribe = () => () => {};
+
 /**
  * Provides Android/Chrome one-tap install (via beforeinstallprompt)
  * and step-by-step iOS Safari Add to Home Screen guidance.
@@ -29,14 +31,12 @@ function isStandaloneMode(): boolean {
 export function InstallGuidance() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
-  const [standalone, setStandalone] = useState(false);
-  const [isIos, setIsIos] = useState(false);
   const [installed, setInstalled] = useState(false);
+  const isClient = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const standalone = isClient ? isStandaloneMode() : false;
+  const isIos = isClient ? isIosDevice() : false;
 
   useEffect(() => {
-    setStandalone(isStandaloneMode());
-    setIsIos(isIosDevice());
-
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
