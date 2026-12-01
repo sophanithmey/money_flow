@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ChartPie, CreditCard, Home, ReceiptText, Repeat, Settings } from 'lucide-react';
+import { ChartPie, CreditCard, Home, ReceiptText, Repeat, Settings, Wallet } from 'lucide-react';
 
 export type NavItem = {
   label: string;
@@ -16,6 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const MORE_NAV_ITEMS: NavItem[] = [
+  { label: 'Budgets', href: '/budgets', icon: Wallet, ready: true },
   { label: 'Subscriptions', href: '/subscriptions', icon: Repeat, ready: true },
   { label: 'Settings', href: '/settings', icon: Settings, ready: true },
 ];

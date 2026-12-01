@@ -1,19 +1,26 @@
-"use client";
+'use client';
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { transactionRepository } from "@/repositories/client-repositories";
-import { queueCreateTransaction, syncOutbox } from "@/lib/offline-sync";
-import type { TransactionFilters } from "@/types/transaction";
-import type { CreateTransactionInput, UpdateTransactionInput } from "@/lib/schemas";
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { transactionRepository } from '@/repositories/client-repositories';
+import { budgetKeys } from '@/hooks/use-budgets';
+import { queueCreateTransaction, syncOutbox } from '@/lib/offline-sync';
+import type { TransactionFilters } from '@/types/transaction';
+import type {
+  CreateTransactionInput,
+  UpdateTransactionInput,
+} from '@/lib/schemas';
 
 export const transactionKeys = {
-  all: ["transactions"] as const,
-  lists: () => ["transactions", "list"] as const,
-  list: (filters: TransactionFilters) => ["transactions", "list", filters] as const,
-  detail: (id: string) => ["transactions", "detail", id] as const,
-  todaySummary: () => ["transactions", "summary", "today"] as const,
-  dailySummary: (from: string, to: string) => ["transactions", "summary", "daily", from, to] as const,
-  monthlySummary: (year?: number) => ["transactions", "summary", "monthly", year] as const,
+  all: ['transactions'] as const,
+  lists: () => ['transactions', 'list'] as const,
+  list: (filters: TransactionFilters) =>
+    ['transactions', 'list', filters] as const,
+  detail: (id: string) => ['transactions', 'detail', id] as const,
+  todaySummary: () => ['transactions', 'summary', 'today'] as const,
+  dailySummary: (from: string, to: string) =>
+    ['transactions', 'summary', 'daily', from, to] as const,
+  monthlySummary: (year?: number) =>
+    ['transactions', 'summary', 'monthly', year] as const,
 };
 
 export function useTransactions(filters: TransactionFilters = {}) {
@@ -62,13 +69,16 @@ export function useCreateTransaction() {
   return useMutation({
     mutationFn: async (input: CreateTransactionInput) => {
       const localTx = await queueCreateTransaction(input);
-      if (typeof navigator === "undefined" || navigator.onLine) {
+      if (typeof navigator === 'undefined' || navigator.onLine) {
         void syncOutbox(qc);
       }
       return localTx;
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: transactionKeys.all });
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: transactionKeys.all }),
+        qc.invalidateQueries({ queryKey: budgetKeys.all }),
+      ]);
     },
   });
 }
@@ -76,11 +86,19 @@ export function useCreateTransaction() {
 export function useUpdateTransaction() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: UpdateTransactionInput }) =>
-      transactionRepository.update(id, input),
-    onSuccess: (updated) => {
-      qc.invalidateQueries({ queryKey: transactionKeys.all });
-      qc.setQueryData(transactionKeys.detail(updated.id), updated);
+    mutationFn: ({
+      id,
+      input,
+    }: {
+      id: string;
+      input: UpdateTransactionInput;
+    }) => transactionRepository.update(id, input),
+    onSuccess: async (updated) => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: transactionKeys.all }),
+        qc.invalidateQueries({ queryKey: budgetKeys.all }),
+        qc.setQueryData(transactionKeys.detail(updated.id), updated),
+      ]);
     },
   });
 }
@@ -89,8 +107,11 @@ export function useDeleteTransaction() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => transactionRepository.delete(id),
-    onSuccess: (_data, id) => {
-      qc.invalidateQueries({ queryKey: transactionKeys.all });
+    onSuccess: async (_data, id) => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: transactionKeys.all }),
+        qc.invalidateQueries({ queryKey: budgetKeys.all }),
+      ]);
       qc.removeQueries({ queryKey: transactionKeys.detail(id) });
     },
   });

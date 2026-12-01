@@ -184,6 +184,7 @@ export async function syncOutbox(
 
     if (synced > 0 && queryClient) {
       await queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      await queryClient.invalidateQueries({ queryKey: ['budgets'] });
     }
 
     return { synced, failed };

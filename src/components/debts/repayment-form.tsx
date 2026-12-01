@@ -3,8 +3,10 @@
 
 import { useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
+import { budgetKeys } from "@/hooks/use-budgets";
 import { formatMoney, toMinorUnits } from "@/lib/debts/debt-format";
 import type { Debt } from "@/lib/debts/debt-types";
 
@@ -57,6 +59,7 @@ export function RepaymentForm({
   categories,
 }: RepaymentFormProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const idempotencyKeyRef = useRef<string | null>(null);
 
   const today = getTodayInCambodia();
@@ -129,6 +132,7 @@ export function RepaymentForm({
 
       // A successful submission is complete. Do not reuse this key.
       idempotencyKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: budgetKeys.all });
 
       router.push(`/debts/${debt.id}`);
       router.refresh();

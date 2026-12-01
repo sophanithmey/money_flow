@@ -26,7 +26,7 @@ describe("calculateSafeToSpend", () => {
       debts: [
         {
           id: "d1",
-          direction: "i_owe",
+          direction: "borrowed",
           counterpartyName: "Alex",
           currency: "USD",
           remainingMinor: 10_000, // $100
@@ -121,7 +121,7 @@ describe("calculateSafeToSpend", () => {
     assert.equal(result.safeToSpendMinor, 47_500);
   });
 
-  it("ignores owed_to_me receivables and settled debts", () => {
+  it("ignores lent receivables and settled debts", () => {
     const result = calculateSafeToSpend({
       currency: "USD",
       referenceDate: refDate,
@@ -132,7 +132,7 @@ describe("calculateSafeToSpend", () => {
       debts: [
         {
           id: "d-receivable",
-          direction: "owed_to_me",
+          direction: "lent",
           counterpartyName: "Sam",
           currency: "USD",
           remainingMinor: 50_000,
@@ -141,7 +141,7 @@ describe("calculateSafeToSpend", () => {
         },
         {
           id: "d-settled",
-          direction: "i_owe",
+          direction: "borrowed",
           counterpartyName: "Pat",
           currency: "USD",
           remainingMinor: 0,
@@ -150,7 +150,7 @@ describe("calculateSafeToSpend", () => {
         },
         {
           id: "d-owe",
-          direction: "i_owe",
+          direction: "borrowed",
           counterpartyName: "Lee",
           currency: "USD",
           remainingMinor: 5_000,

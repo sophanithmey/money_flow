@@ -58,13 +58,13 @@ function getCycleWindow(referenceDate: Date, customEnd?: string) {
  * Formula:
  *   Safe-to-Spend = Liquid Wallet Balances
  *                 - Unpaid Upcoming Commitments (in current cycle)
- *                 - Reserved Debt Repayments (open i_owe)
+ *                 - Reserved Debt Repayments (open borrowed debts)
  *                 - Planned Savings & Emergency Buffer
  *
  * Guards:
  * - Excludes credit limits / credit wallets from liquid balance.
  * - Avoids double-counting commitments that already have a paid payment in the current cycle.
- * - Ignores owed_to_me receivables so uncollected money is never treated as spendable.
+ * - Ignores lent receivables so uncollected money is never treated as spendable.
  * - Floors daily suggestion to integer minor units and clamps to 0 when in deficit.
  */
 export function calculateSafeToSpend(
@@ -135,7 +135,7 @@ export function calculateSafeToSpend(
   const activeDebts = debts.filter(
     (d) =>
       d.currency === currency &&
-      d.direction === "i_owe" &&
+      d.direction === "borrowed" &&
       (d.status === "open" || d.status === "partial") &&
       d.remainingMinor > 0 &&
       (!d.dueDate || d.dueDate <= cycleEnd),

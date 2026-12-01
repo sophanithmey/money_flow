@@ -38,7 +38,7 @@ export type SafeToSpendCommitmentPayment = {
 
 export type SafeToSpendDebt = {
   id: string;
-  direction: "owed_to_me" | "i_owe";
+  direction: "borrowed" | "lent";
   counterpartyName: string;
   currency: CurrencyCode;
   remainingMinor: number;
