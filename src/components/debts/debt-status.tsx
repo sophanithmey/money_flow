@@ -10,23 +10,23 @@ const statusConfig: Record<
 > = {
   active: {
     label: 'Active',
-    className: 'bg-blue-50 text-blue-700 ring-blue-600/10',
-    dotClassName: 'bg-blue-500',
+    className: 'bg-pastel-sky text-ink',
+    dotClassName: 'bg-brand',
   },
   paid: {
     label: 'Paid',
-    className: 'bg-emerald-50 text-emerald-700 ring-emerald-600/10',
-    dotClassName: 'bg-emerald-500',
+    className: 'bg-pastel-mint text-ink',
+    dotClassName: 'bg-green-600',
   },
   overdue: {
     label: 'Overdue',
-    className: 'bg-rose-50 text-rose-700 ring-rose-600/10',
-    dotClassName: 'bg-rose-500',
+    className: 'bg-pastel-rose text-red-700',
+    dotClassName: 'bg-red-500',
   },
   cancelled: {
     label: 'Cancelled',
-    className: 'bg-gray-100 text-gray-600 ring-gray-500/10',
-    dotClassName: 'bg-gray-400',
+    className: 'bg-surface text-ink-soft',
+    dotClassName: 'bg-ink-faint',
   },
 };
 

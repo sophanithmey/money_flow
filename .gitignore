@@ -17,3 +17,5 @@ next-env.d.ts
 
 .changeset
 .next
+
+supabase/migrations/*

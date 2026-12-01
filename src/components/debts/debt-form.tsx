@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { toMinorUnits } from "@/lib/debts/debt-format";
 
 type DebtDirection = "borrowed" | "lent";
@@ -105,11 +106,10 @@ export function DebtForm() {
   }
 
   const inputClass =
-    "min-h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
+    "min-h-12 w-full rounded-2xl bg-white px-4 text-sm text-ink outline-none transition placeholder:text-ink-faint focus:ring-2 focus:ring-brand/20";
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      {/* Debt direction */}
       <section className="space-y-3">
         <FieldLabel>What kind of debt is this?</FieldLabel>
 
@@ -118,8 +118,7 @@ export function DebtForm() {
             active={isBorrowed}
             title="I borrowed"
             description="I need to pay back"
-            icon="↗"
-            color="blue"
+            kind="borrowed"
             onClick={() => setDirection("borrowed")}
           />
 
@@ -127,22 +126,20 @@ export function DebtForm() {
             active={!isBorrowed}
             title="I lent"
             description="They need to pay me"
-            icon="↙"
-            color="green"
+            kind="lent"
             onClick={() => setDirection("lent")}
           />
         </div>
       </section>
 
-      {/* Amount */}
       <section className="space-y-3">
         <FieldLabel>How much money?</FieldLabel>
 
-        <div className="rounded-2xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5">
+        <div className="rounded-2xl bg-white p-4">
           <div className="flex items-center justify-between gap-3">
             <label
               htmlFor="debt-amount"
-              className="text-xs font-medium text-gray-500"
+              className="text-xs text-ink-soft"
             >
               Original debt amount
             </label>
@@ -154,7 +151,7 @@ export function DebtForm() {
                 setAmount("");
               }}
               aria-label="Currency"
-              className="min-h-9 rounded-lg border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-800 outline-none focus:border-blue-500"
+              className="min-h-9 rounded-chip bg-surface px-3 text-xs font-semibold text-ink outline-none"
             >
               <option value="USD">USD ($)</option>
               <option value="KHR">KHR (៛)</option>
@@ -162,7 +159,7 @@ export function DebtForm() {
           </div>
 
           <div className="mt-3 flex items-center gap-2">
-            <span className="text-2xl font-semibold text-gray-400">
+            <span className="text-2xl font-semibold text-ink-faint">
               {currency === "USD" ? "$" : "៛"}
             </span>
 
@@ -176,11 +173,11 @@ export function DebtForm() {
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
               placeholder="0.00"
-              className="min-w-0 w-full bg-transparent text-3xl font-bold tracking-tight text-gray-950 outline-none placeholder:text-gray-300 sm:text-4xl"
+              className="min-w-0 w-full bg-transparent text-3xl font-bold text-ink outline-none placeholder:text-ink-faint"
             />
           </div>
 
-          <p className="mt-3 text-xs text-gray-400">
+          <p className="mt-3 text-xs text-ink-soft">
             {currency === "USD"
               ? "Enter an amount in US dollars."
               : "Enter an amount in whole Cambodian riel."}
@@ -188,7 +185,6 @@ export function DebtForm() {
         </div>
       </section>
 
-      {/* Person */}
       <section className="space-y-2">
         <FieldLabel>Who is involved?</FieldLabel>
 
@@ -203,11 +199,10 @@ export function DebtForm() {
         />
       </section>
 
-      {/* Due date */}
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <FieldLabel>Due date</FieldLabel>
-          <span className="text-xs text-gray-400">Optional</span>
+          <span className="text-[11px] text-ink-faint">Optional</span>
         </div>
 
         <input
@@ -218,11 +213,10 @@ export function DebtForm() {
         />
       </section>
 
-      {/* Note */}
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <FieldLabel>Additional note</FieldLabel>
-          <span className="text-xs text-gray-400">Optional</span>
+          <span className="text-[11px] text-ink-faint">Optional</span>
         </div>
 
         <textarea
@@ -234,27 +228,25 @@ export function DebtForm() {
           placeholder="Add any details about this debt..."
         />
 
-        <p className="text-right text-xs text-gray-400">
+        <p className="text-right text-[11px] text-ink-faint">
           {note.length}/1000
         </p>
       </section>
 
-      {/* Error */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-2xl bg-pastel-rose px-4 py-3 text-xs text-red-700"
         >
           {error}
         </div>
       )}
 
-      {/* Submit */}
-      <div className="space-y-3 border-t border-gray-100 pt-5">
+      <div className="space-y-3 border-t border-line pt-4">
         <button
           type="submit"
           disabled={loading}
-          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-chip bg-ink px-4 text-sm font-semibold text-white transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -266,7 +258,7 @@ export function DebtForm() {
           )}
         </button>
 
-        <p className="text-center text-xs text-gray-400">
+        <p className="text-center text-[11px] text-ink-faint">
           You can record repayments after creating this debt.
         </p>
       </div>
@@ -276,7 +268,7 @@ export function DebtForm() {
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <label className="block text-sm font-semibold text-gray-800">
+    <label className="block text-sm font-semibold text-ink">
       {children}
     </label>
   );
@@ -286,51 +278,45 @@ function DirectionOption({
   active,
   title,
   description,
-  icon,
-  color,
+  kind,
   onClick,
 }: {
   active: boolean;
   title: string;
   description: string;
-  icon: string;
-  color: "blue" | "green";
+  kind: "borrowed" | "lent";
   onClick: () => void;
 }) {
-  const activeStyle =
-    color === "blue"
-      ? "border-blue-500 bg-blue-50/70 ring-2 ring-blue-500/10"
-      : "border-emerald-500 bg-emerald-50/70 ring-2 ring-emerald-500/10";
-
-  const iconStyle =
-    color === "blue"
-      ? "bg-blue-100 text-blue-700"
-      : "bg-emerald-100 text-emerald-700";
-
   return (
     <button
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex min-h-24 items-start gap-3 rounded-xl border p-3 text-left transition active:scale-[0.98] sm:p-4 ${
+      className={`flex min-h-24 items-start gap-3 rounded-2xl p-3 text-left transition-transform active:scale-[0.98] ${
         active
-          ? activeStyle
-          : "border-gray-200 bg-white hover:border-gray-300"
+          ? kind === "borrowed"
+            ? "bg-pastel-rose ring-2 ring-brand/10"
+            : "bg-pastel-mint ring-2 ring-brand/10"
+          : "bg-white"
       }`}
     >
       <span
-        className={`flex size-9 shrink-0 items-center justify-center rounded-lg text-lg font-semibold ${
-          active ? iconStyle : "bg-gray-100 text-gray-500"
+        className={`flex size-9 shrink-0 items-center justify-center rounded-full ${
+          active ? "bg-white/70 text-ink" : "bg-surface text-ink-soft"
         }`}
       >
-        {icon}
+        {kind === "borrowed" ? (
+          <ArrowUpRight className="size-4" />
+        ) : (
+          <ArrowDownLeft className="size-4" />
+        )}
       </span>
 
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-gray-900">
+        <span className="block text-sm font-semibold text-ink">
           {title}
         </span>
-        <span className="mt-1 block text-xs leading-5 text-gray-500">
+        <span className="mt-1 block text-xs leading-5 text-ink-soft">
           {description}
         </span>
       </span>

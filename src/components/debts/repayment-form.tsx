@@ -43,7 +43,7 @@ function FormField({
 }) {
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-semibold text-gray-700">
+      <label className="block text-sm font-semibold text-ink">
         {label}
       </label>
       {children}
@@ -72,7 +72,7 @@ export function RepaymentForm({
   const isBorrowed = debt.direction === "borrowed";
 
   const inputClass =
-    "min-h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/5 disabled:cursor-not-allowed disabled:bg-gray-50";
+    "min-h-12 w-full rounded-2xl bg-white px-4 text-sm text-ink outline-none transition placeholder:text-ink-faint focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:opacity-60";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -145,24 +145,23 @@ export function RepaymentForm({
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      {/* Repayment amount */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
           <label
             htmlFor="repayment-amount"
-            className="text-sm font-semibold text-gray-800"
+            className="text-sm font-semibold text-ink"
           >
             Repayment amount
           </label>
 
-          <span className="rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600">
+          <span className="rounded-chip bg-white px-2.5 py-1 text-[10px] font-semibold text-ink-soft">
             {debt.currency}
           </span>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4 transition focus-within:border-gray-900 focus-within:bg-white sm:p-5">
+        <div className="rounded-2xl bg-white p-4 transition focus-within:ring-2 focus-within:ring-brand/20">
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-semibold text-gray-400">
+            <span className="text-2xl font-semibold text-ink-faint">
               {debt.currency === "USD" ? "$" : "៛"}
             </span>
 
@@ -182,20 +181,19 @@ export function RepaymentForm({
               onChange={(event) => setAmount(event.target.value)}
               placeholder="0.00"
               disabled={loading}
-              className="min-w-0 flex-1 bg-transparent text-3xl font-bold tracking-tight text-gray-950 outline-none placeholder:text-gray-300"
+              className="min-w-0 flex-1 bg-transparent text-3xl font-bold text-ink outline-none placeholder:text-ink-faint"
             />
           </div>
 
-          <p className="mt-3 text-xs text-gray-500">
+          <p className="mt-3 text-xs text-ink-soft">
             Maximum repayment:{" "}
-            <span className="font-semibold text-gray-700">
+            <span className="font-semibold text-ink">
               {formatMoney(debt.outstanding_minor, debt.currency)}
             </span>
           </p>
         </div>
       </section>
 
-      {/* Payment date */}
       <FormField label="Payment date">
         <input
           required
@@ -208,7 +206,6 @@ export function RepaymentForm({
         />
       </FormField>
 
-      {/* Payment method */}
       <FormField label="Payment method">
         <select
           value={paymentMethodId}
@@ -226,7 +223,6 @@ export function RepaymentForm({
         </select>
       </FormField>
 
-      {/* Category */}
       <FormField label="Transaction category">
         <select
           value={categoryId}
@@ -243,14 +239,13 @@ export function RepaymentForm({
           ))}
         </select>
 
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-ink-faint">
           {isBorrowed
             ? "Repaying borrowed money is recorded as an expense."
             : "Receiving lent money is recorded as income."}
         </p>
       </FormField>
 
-      {/* Note */}
       <FormField label="Note (optional)">
         <textarea
           value={note}
@@ -262,27 +257,25 @@ export function RepaymentForm({
           placeholder="Add a note about this repayment..."
         />
 
-        <p className="text-right text-xs text-gray-400">
+        <p className="text-right text-[11px] text-ink-faint">
           {note.length}/1000
         </p>
       </FormField>
 
-      {/* Error */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-2xl bg-pastel-rose px-4 py-3 text-xs text-red-700"
         >
           {error}
         </div>
       )}
 
-      {/* Submit */}
-      <div className="space-y-3 border-t border-gray-100 pt-5">
+      <div className="space-y-3 border-t border-line pt-4">
         <button
           type="submit"
           disabled={loading || debt.outstanding_minor <= 0}
-          className="flex min-h-13 w-full items-center justify-center gap-2 rounded-xl bg-gray-950 px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-chip bg-ink px-4 text-sm font-semibold text-white transition-transform active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loading ? (
             <>
@@ -294,7 +287,7 @@ export function RepaymentForm({
           )}
         </button>
 
-        <p className="text-center text-xs leading-5 text-gray-400">
+        <p className="text-center text-[11px] leading-5 text-ink-faint">
           Your debt balance will be updated after the repayment is successfully recorded.
         </p>
       </div>
