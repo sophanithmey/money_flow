@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, Pencil, Trash2, LogOut } from "lucide-react";
+import { LoaderCircle, LogOut, Plus, Pencil, Trash2 } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser-client";
 import { getActiveUserId } from "@/lib/supabase/active-user";
 import { clearSyncedLocalData } from "@/lib/db/dexie-db";
@@ -29,25 +29,60 @@ type Tab = "categories" | "payment-methods";
 export function SettingsScreen() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("categories");
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [checkingSync, setCheckingSync] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [unsyncedCount, setUnsyncedCount] = useState(0);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const signOutDialogRef = useRef<HTMLDialogElement>(null);
 
-  async function handleSignOut() {
-    const counts = await getSyncCounts();
-    const unsynced = counts.pending + counts.syncing + counts.failed;
-    if (
-      unsynced > 0 &&
-      !confirm(
-        `You have ${unsynced} unsynchronized transaction(s) saved offline. Sign out anyway?`,
-      )
-    ) {
-      return;
+  useEffect(() => {
+    const dialog = signOutDialogRef.current;
+    if (!dialog) return;
+
+    if (signOutOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!signOutOpen && dialog.open) {
+      dialog.close();
     }
-    const userId = await getActiveUserId();
-    const supabase = createSupabaseBrowserClient();
-    await supabase.auth.signOut();
-    await clearSyncedLocalData(userId);
-    emitOfflineSyncChange();
-    queryClient.clear();
-    window.location.replace("/login");
+  }, [signOutOpen]);
+
+  async function handleOpenSignOut() {
+    setSignOutOpen(true);
+    setCheckingSync(true);
+    setUnsyncedCount(0);
+    setSignOutError(null);
+    try {
+      const counts = await getSyncCounts();
+      setUnsyncedCount(counts.pending + counts.syncing + counts.failed);
+    } catch (err) {
+      setSignOutError(
+        err instanceof Error
+          ? err.message
+          : "Unable to check for unsynchronized transactions.",
+      );
+    } finally {
+      setCheckingSync(false);
+    }
+  }
+
+  async function handleConfirmSignOut() {
+    setSigningOut(true);
+    setSignOutError(null);
+    try {
+      const userId = await getActiveUserId();
+      const supabase = createSupabaseBrowserClient();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      await clearSyncedLocalData(userId);
+      emitOfflineSyncChange();
+      queryClient.clear();
+      window.location.replace("/login");
+    } catch (err) {
+      setSignOutError(err instanceof Error ? err.message : "Unable to sign out.");
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   return (
@@ -56,12 +91,62 @@ export function SettingsScreen() {
         <h1 className="text-xl font-bold text-ink">Settings</h1>
         <button
           type="button"
-          onClick={handleSignOut}
-          className="flex items-center gap-1.5 rounded-chip bg-surface px-3 py-1.5 text-xs font-semibold text-ink-soft hover:bg-ink hover:text-white transition-colors"
+          onClick={handleOpenSignOut}
+          className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-chip bg-surface px-3 text-xs font-semibold text-ink-soft transition-colors hover:bg-ink hover:text-white"
         >
           <LogOut className="size-3.5" /> Sign Out
         </button>
       </div>
+      <dialog
+        ref={signOutDialogRef}
+        aria-labelledby="sign-out-title"
+        aria-describedby="sign-out-description"
+        onClose={() => setSignOutOpen(false)}
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-sm rounded-[1.75rem] bg-white p-0 text-ink shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm"
+      >
+        <div className="p-6">
+          <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-pastel-rose text-red-800">
+            <LogOut className="size-5" aria-hidden="true" />
+          </div>
+          <h2 id="sign-out-title" className="text-lg font-bold">
+            Sign out?
+          </h2>
+          <p id="sign-out-description" className="mt-2 text-sm leading-6 text-ink-soft">
+            {checkingSync
+              ? "Checking for unsynchronized transactions…"
+              : unsyncedCount > 0
+                ? `You have ${unsyncedCount} unsynchronized transaction${unsyncedCount === 1 ? "" : "s"} saved offline. Sign out anyway?`
+                : "You can sign back in anytime to access your account."}
+          </p>
+          {signOutError && (
+            <p
+              role="alert"
+              className="mt-4 rounded-2xl border border-red-200 bg-pastel-rose px-3 py-2 text-sm font-medium text-red-900"
+            >
+              {signOutError}
+            </p>
+          )}
+          <div className="mt-6 flex gap-3">
+            <button
+              type="button"
+              onClick={() => signOutDialogRef.current?.close()}
+              disabled={signingOut}
+              className="min-h-11 flex-1 cursor-pointer rounded-chip bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-pastel-stone disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmSignOut}
+              disabled={checkingSync || signingOut || !!signOutError}
+              className="flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-chip bg-ink px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {signingOut && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+              {signingOut ? "Signing out…" : unsyncedCount > 0 ? "Sign out anyway" : "Sign out"}
+            </button>
+          </div>
+        </div>
+      </dialog>
       <div role="tablist" className="flex gap-2">
         {(["categories", "payment-methods"] as Tab[]).map((t) => (
           <button
